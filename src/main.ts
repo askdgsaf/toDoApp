@@ -9,10 +9,36 @@ let nextId = 1;
 
 
 const taskInput = document.querySelector("#taskInput") as HTMLInputElement;
-const addTaskButton = document.querySelector("#addTask");
-const taskList = document.querySelector("#taskList");
+const addTaskButton = document.querySelector("#addTask") as HTMLButtonElement;
+const taskList = document.querySelector("#taskList") as HTMLUListElement;
 
-addTaskButton?.addEventListener("click", () => {
+function renderTasks() {
+  taskList.innerHTML = "";
+
+  tasks.forEach((task) => {
+    //taking input
+    const taskItem = document.createElement("li");
+    taskItem.textContent = task.title;
+    taskList.appendChild(taskItem);
+
+    //delete button
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    taskItem.appendChild(deleteButton);
+
+    deleteButton.addEventListener("click", () =>
+    {
+      const index = tasks.findIndex((item) => item.id === task.id);
+
+      if (index !== -1){
+        tasks.splice(index, 1);
+        renderTasks();
+      }
+    })
+  });
+}
+
+addTaskButton.addEventListener("click", () => {
   const title = taskInput?.value;
 
   if (!title) {
@@ -21,16 +47,13 @@ addTaskButton?.addEventListener("click", () => {
 
   const newTask: Task = {
     id: nextId++,
-    title,
+    title: title,
     completed: false
   };
 
   tasks.push(newTask);
 
-  const taskItem = document.createElement("li");
-  taskItem.textContent = title;
-
-  taskList?.appendChild(taskItem);
+  renderTasks();
 
   taskInput.value = "";
 });
