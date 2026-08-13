@@ -18,14 +18,34 @@ function renderTasks() {
   tasks.forEach((task) => {
     //taking input
     const taskItem = document.createElement("li");
-    taskItem.textContent = task.title;
-    taskList.appendChild(taskItem);
+    
+    //checkbox
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.completed;
 
+    //task title
+    const titleElement = document.createElement("span");
+    titleElement.textContent = task.title;
+
+    if(task.completed) {
+      titleElement.style.textDecoration = "line-through";
+    }
+
+    checkbox.addEventListener("change", () => {
+      task.completed = checkbox.checked;
+
+      if (task.completed) {
+        titleElement.style.textDecoration = "line-through";
+      } else {
+        titleElement.style.textDecoration = "none";
+      }
+    });
+        
     //delete button
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "Delete";
-    taskItem.appendChild(deleteButton);
-
+    
     deleteButton.addEventListener("click", () =>
     {
       const index = tasks.findIndex((item) => item.id === task.id);
@@ -34,12 +54,18 @@ function renderTasks() {
         tasks.splice(index, 1);
         renderTasks();
       }
-    })
+    });
+
+    //put everything inside <li>
+    taskItem.appendChild(checkbox);
+    taskItem.appendChild(titleElement);
+    taskItem.appendChild(deleteButton);
+    taskList.appendChild(taskItem);
   });
 }
 
 addTaskButton.addEventListener("click", () => {
-  const title = taskInput?.value;
+  const title = taskInput.value.trim();
 
   if (!title) {
     return;
