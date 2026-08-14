@@ -6,6 +6,7 @@ interface Task {
 
 const tasks: Task[] = [];
 let nextId = 1;
+let editingTaskId: number | null = null;
 
 
 const taskInput = document.querySelector("#taskInput") as HTMLInputElement;
@@ -41,7 +42,17 @@ function renderTasks() {
         titleElement.style.textDecoration = "none";
       }
     });
+
+    //edit button
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
         
+    editButton.addEventListener("click", () => {
+      taskInput.value = task.title;
+      editingTaskId = task.id;
+      addTaskButton.textContent = "Update Task";
+    });
+
     //delete button
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "Delete";
@@ -59,7 +70,9 @@ function renderTasks() {
     //put everything inside <li>
     taskItem.appendChild(checkbox);
     taskItem.appendChild(titleElement);
+    taskItem.appendChild(editButton);
     taskItem.appendChild(deleteButton);
+
     taskList.appendChild(taskItem);
   });
 }
@@ -71,6 +84,16 @@ addTaskButton.addEventListener("click", () => {
     return;
   }
 
+  if (editingTaskId !== null) {
+    const task = tasks.find((item)=> item.id === editingTaskId);
+
+    if (task) {
+      task.title = title;
+    }
+  editingTaskId  = null;
+  addTaskButton.textContent = "Add Task";
+  }
+  else {
   const newTask: Task = {
     id: nextId++,
     title: title,
@@ -78,7 +101,7 @@ addTaskButton.addEventListener("click", () => {
   };
 
   tasks.push(newTask);
-
+}
   renderTasks();
 
   taskInput.value = "";
