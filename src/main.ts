@@ -8,6 +8,22 @@ const tasks: Task[] = [];
 let nextId = 1;
 let editingTaskId: number | null = null;
 
+function saveTasks(){
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function loadTasks() {
+  const savedTasks = localStorage.getItem("tasks");
+
+  if (savedTasks) {
+    tasks.push(...JSON.parse(savedTasks));
+
+    if (tasks.length > 0) {
+      nextId = Math.max(...tasks.map((task) => task.id)) + 1;
+    }
+  }
+}
+
 
 const taskInput = document.querySelector("#taskInput") as HTMLInputElement;
 const addTaskButton = document.querySelector("#addTask") as HTMLButtonElement;
@@ -36,6 +52,8 @@ function renderTasks() {
     checkbox.addEventListener("change", () => {
       task.completed = checkbox.checked;
 
+      saveTasks();
+
       if (task.completed) {
         titleElement.style.textDecoration = "line-through";
       } else {
@@ -63,6 +81,7 @@ function renderTasks() {
 
       if (index !== -1){
         tasks.splice(index, 1);
+        saveTasks();
         renderTasks();
       }
     });
@@ -89,6 +108,7 @@ addTaskButton.addEventListener("click", () => {
 
     if (task) {
       task.title = title;
+      saveTasks();
     }
   editingTaskId  = null;
   addTaskButton.textContent = "Add Task";
@@ -101,9 +121,14 @@ addTaskButton.addEventListener("click", () => {
   };
 
   tasks.push(newTask);
-}
+  saveTasks();
+  }
+  
   renderTasks();
 
   taskInput.value = "";
 });
+
+loadTasks();
+renderTasks();
 
